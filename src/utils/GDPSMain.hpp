@@ -1,7 +1,11 @@
 #pragma once
 
 #include "Types.hpp"
+#if __has_include(<km7dev.server_api/ServerAPIEvents.hpp>)
+#include <km7dev.server_api/ServerAPIEvents.hpp>
+#else
 #include <km7dev.server_api/include/ServerAPIEvents.hpp>
+#endif
 
 #include <vector>
 #include <string>
