@@ -1,3 +1,10 @@
+# 2.1.0
+### Geode v6 / GD 2.2091 / iOS
+- <cg>Ported to Geode v6 and Geometry Dash 2.2091.</c>
+- <cy>Save folders now go through Geode's new path type.</c>
+- <cy>Fixed deleting a server's save folder being refused on iOS.</c>
+- <cy>Servers that never saved anything can now be deleted or renamed.</c>
+
 # 2.0.0
 ### Migrate to Geode v5 and removal of legacy GDPSUtils API
 - <cg>Migrated to Geode v5.</c>
