@@ -4,8 +4,22 @@
 #include "utils/GDPSMain.hpp"
 #include "Types.hpp"
 #include <regex>
+#if __has_include(<km7dev.server_api/ServerAPIEvents.hpp>)
+#include <km7dev.server_api/ServerAPIEvents.hpp>
+#else
 #include <km7dev.server_api/include/ServerAPIEvents.hpp>
+#endif
 #include "../hooks/GManager.hpp"
+
+// The text colour is set on the TextInput itself in Geode 6 (the inner input node is no longer exposed)
+template <class Input>
+static void applyInputColor(Input* input, ccColor3B color) {
+    if constexpr (requires { input->setTextColor(ccColor4B{color.r, color.g, color.b, 255}); }) {
+        input->setTextColor(ccColor4B{color.r, color.g, color.b, 255});
+    } else {
+        input->setTextColor(color);
+    }
+}
 
 bool ModifyServerPopup::init(GDPSTypes::Server server, ServerListLayer* layer) {
     if (!Popup::init(300.f, 220.f, "geode.loader/GE_square03.png")) {
@@ -18,12 +32,11 @@ bool ModifyServerPopup::init(GDPSTypes::Server server, ServerListLayer* layer) {
     this->m_orig = server;
     this->setTitle(this->m_isNew ? "Add Server" : "Edit Server");
     this->setID("ModifyServerPopup"_spr);
-    m_closeBtn->removeFromParent();
-    m_closeBtn = CCMenuItemSpriteExtra::create(
-        CircleButtonSprite::createWithSpriteFrameName("geode.loader/close.png", .9f, CircleBaseColor::DarkPurple, CircleBaseSize::Small),
-        this, menu_selector(ModifyServerPopup::onClose)
+    // Geode 6: the close button is a geode::Button, so its sprite is swapped with setCloseButtonSpr
+    this->setCloseButtonSpr(
+        CircleButtonSprite::createWithSpriteFrameName("geode.loader/close.png", .9f, CircleBaseColor::DarkPurple, CircleBaseSize::Small)
     );
-    m_buttonMenu->addChildAtPosition(m_closeBtn, Anchor::TopLeft, {3.f, -3.f});
+    m_closeBtn->setPosition(m_buttonMenu->getContentSize() * ccp(0.f, 1.f) + ccp(3.f, -3.f));
     m_buttonMenu->setID("button-menu");
     m_closeBtn->setID("close-button");
     m_mainLayer->setID("main-layer");
@@ -104,15 +117,15 @@ void ModifyServerPopup::checkValidity() {
     constexpr ccColor3B validColor   = {255, 255, 255};
 
     if (serverValidity & GDPSTypes::ServerInvalidity::UrlInvalid) {
-        m_urlInput->getInputNode()->setLabelNormalColor(invalidColor);
+        applyInputColor(m_urlInput, invalidColor);
     } else {
-        m_urlInput->getInputNode()->setLabelNormalColor(validColor);
+        applyInputColor(m_urlInput, validColor);
     }
 
     if (serverValidity & GDPSTypes::ServerInvalidity::NameInvalid) {
-        m_nameInput->getInputNode()->setLabelNormalColor(invalidColor);
+        applyInputColor(m_nameInput, invalidColor);
     } else {
-        m_nameInput->getInputNode()->setLabelNormalColor(validColor);
+        applyInputColor(m_nameInput, validColor);
     }
 
     if (serverValidity == GDPSTypes::ServerInvalidity::Valid) {
