@@ -223,7 +223,8 @@ void ServerNode::updateInfo() {
 
     if (m_server->iconIsSprite) {
         icon = CCSprite::createWithSpriteFrameName(m_server->icon.c_str());
-        if (icon && !icon->getUserObject("geode.texture-loader/fallback")) {
+        // Geode 6 removed the "geode.texture-loader/fallback" user object
+        if (icon && !icon->isUsingFallback()) {
             icon->setScale((getContentHeight() - 12.5f) / icon->getContentHeight());
         } else {
             icon = CCSpriteGrayscale::createWithSpriteFrameName("gdlogo.png"_spr);
