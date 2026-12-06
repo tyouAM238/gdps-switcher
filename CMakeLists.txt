@@ -27,6 +27,16 @@ if (PROJECT_IS_TOP_LEVEL)
 endif()
 
 target_include_directories(${PROJECT_NAME} PRIVATE src include)
+
+# ServerAPI is not in the Geode index for this Geode / GD / platform, so it is declared external
+# (it still stays a required dependency in mod.json at runtime). Its headers come from the repo:
+#   vendor/km7dev.server_api/include/ServerAPIEvents.hpp
+if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/vendor/km7dev.server_api")
+    target_include_directories(${PROJECT_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/vendor")
+else()
+    message(WARNING "vendor/km7dev.server_api is missing: copy ServerAPI's include/ folder there")
+endif()
+
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
-setup_geode_mod(${PROJECT_NAME})
+setup_geode_mod(${PROJECT_NAME} EXTERNALS km7dev.server_api:>=4.1.0)
