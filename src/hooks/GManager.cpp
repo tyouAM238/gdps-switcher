@@ -51,11 +51,13 @@ void GSGManager::setup() {
     GManager::setup();
 }
 
+#ifndef GEODE_IS_IOS
 // GD 2.2091 changed this from `void save()` to `bool save(bool async)`
 bool GSGManager::save(bool async) {
     if (GDPSMain::get()->shouldSaveGameData()) return GManager::save(async);
     return false;
 }
+#endif
 
 void GSGManager::updateFileNames() {
     log::debug("Updating filenames");
